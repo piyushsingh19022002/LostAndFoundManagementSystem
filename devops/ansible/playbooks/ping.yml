@@ -1,0 +1,11 @@
+---
+- name: Phase I Practical 1 - Verify Ansible connectivity to isolated target
+  hosts: targets
+  gather_facts: true
+  tasks:
+    - name: Ping target host
+      ansible.builtin.ping:
+
+    - name: Verify non-root automation user and architecture
+      ansible.builtin.debug:
+        msg: "Connected as {{ ansible_facts['user_id'] }} on {{ ansible_facts['hostname'] }} ({{ ansible_facts['architecture'] }})"

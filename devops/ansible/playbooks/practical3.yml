@@ -1,0 +1,83 @@
+---
+- name: Phase I Practical 3 - Variables, Conditionals, Loops, and Registered Variables
+  hosts: targets
+  gather_facts: true
+  vars:
+    app_name: lostfound
+    app_env: devops-lab
+    service_owner: devops-user
+    service_group: devops-lab
+    app_dir: /opt/ansible-practical3
+    subdirs:
+      - config
+      - logs
+      - data
+    config_files:
+      - name: app.conf
+        mode: "0640"
+        content: |
+          app={{ app_name }}
+          env={{ app_env }}
+          owner={{ service_owner }}
+      - name: env.conf
+        mode: "0644"
+        content: |
+          NODE_ENV={{ app_env }}
+          APP_DIR={{ app_dir }}
+
+  tasks:
+    - name: Display defined playbook variables
+      ansible.builtin.debug:
+        msg:
+          - "app_name={{ app_name }}"
+          - "app_env={{ app_env }}"
+          - "service_owner={{ service_owner }}"
+          - "app_dir={{ app_dir }}"
+
+    - name: Confirm supported Ubuntu target OS
+      ansible.builtin.debug:
+        msg: "Supported OS detected: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+      when: ansible_facts['distribution'] == 'Ubuntu'
+
+    - name: Handle unsupported OS branch
+      ansible.builtin.debug:
+        msg: "Unsupported OS detected: {{ ansible_facts['distribution'] }}"
+      when: ansible_facts['distribution'] != 'Ubuntu'
+
+    - name: Create base application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ service_owner }}"
+        group: "{{ service_group }}"
+        mode: "0750"
+      become: true
+
+    - name: Create application subdirectories using a loop
+      ansible.builtin.file:
+        path: "{{ app_dir }}/{{ item }}"
+        state: directory
+        owner: "{{ service_owner }}"
+        group: "{{ service_group }}"
+        mode: "0750"
+      loop: "{{ subdirs }}"
+      become: true
+
+    - name: Create configuration files using a loop
+      ansible.builtin.copy:
+        dest: "{{ app_dir }}/config/{{ item.name }}"
+        owner: "{{ service_owner }}"
+        group: "{{ service_group }}"
+        mode: "{{ item.mode }}"
+        content: "{{ item.content }}"
+      loop: "{{ config_files }}"
+      become: true
+
+    - name: Capture target hostname
+      ansible.builtin.command: hostname
+      register: host_cmd
+      changed_when: false
+
+    - name: Display registered hostname output
+      ansible.builtin.debug:
+        msg: "Registered hostname: {{ host_cmd.stdout }}"

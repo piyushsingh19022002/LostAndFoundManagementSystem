@@ -12,3 +12,9 @@ build/
 
 #docs
 docs/
+
+# macOS
+.DS_Store
+
+# Academic report PDF
+Report format for  Project.pdf

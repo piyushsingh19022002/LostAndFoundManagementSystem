@@ -1,0 +1,18 @@
+services:
+  puppet-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lostfound-puppet-lab:latest
+    container_name: lostfound_puppet_lab
+    volumes:
+      - ./manifests:/puppet/manifests:ro
+      - ./files:/puppet/files:ro
+      - ./modules:/puppet/modules:ro
+      - ./scripts:/puppet/scripts:ro
+    networks:
+      - puppet_isolated_net
+
+networks:
+  puppet_isolated_net:
+    driver: bridge

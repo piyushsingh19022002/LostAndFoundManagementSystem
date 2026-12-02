@@ -1,44 +1,75 @@
 services:
+  mongo:
+    image: mongo:7
+    container_name: lostfound_mongo
+    restart: unless-stopped
+    volumes:
+      - lostfound_mongo_data:/data/db
+    networks:
+      - mern_network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   backend:
     build: ./backend
     image: piyushsingh19/lostfound-backend:latest
     container_name: lostfound_backend_prod
-
     ports:
       - "5002:5002"
-
     env_file:
-      - ./backend/.env
-
+      - path: ./backend/.env
+        required: false
     environment:
       - NODE_ENV=production
       - PORT=5002
-
-    restart: always
-
+      - MONGO_URI=mongodb://mongo:27017/lostandfound
+      - FRONTEND_URL=http://localhost:5173
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - mern_network
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5002/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+        VITE_SOCKET_URL: /
     image: piyushsingh19/lostfound-frontend:latest
     container_name: lostfound_frontend_prod
-
     ports:
-      - "5173:5173"
-
-    env_file:
-      - ./frontend/.env
-
-    restart: always
-
+      - "5173:80"
     depends_on:
-      - backend
-
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
     networks:
       - mern_network
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  lostfound_mongo_data:
+    external: true
+    name: lostandfound_lostfound_mongo_data
 
 networks:
   mern_network:
-    driver: bridge
+    external: true
+    name: lostandfound_mern_network

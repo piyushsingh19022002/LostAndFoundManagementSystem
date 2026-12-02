@@ -1,0 +1,7 @@
+---
+lostfound_app_name: lostfound
+lostfound_app_env: devops-lab
+lostfound_app_port: 5002
+lostfound_owner: devops-user
+lostfound_group: devops-lab
+lostfound_dir: /opt/lostfound-ansible-role

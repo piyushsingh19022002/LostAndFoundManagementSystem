@@ -1,0 +1,4 @@
+mern_network_name       = "lostandfound_mern_network"
+mongo_volume_name       = "lostandfound_lostfound_mongo_data"
+nagios_data_volume_name = "nagios_lostfound_nagios_data"
+nagios_logs_volume_name = "nagios_lostfound_nagios_logs"

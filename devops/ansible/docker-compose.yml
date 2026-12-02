@@ -1,0 +1,20 @@
+services:
+  ansible-target:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lostfound-ansible-target:latest
+    container_name: ansible-practical1-target
+    networks:
+      - ansible_net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x sshd >/dev/null && python3 --version >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  ansible_net:
+    name: ansible-practical1-network
+    driver: bridge

@@ -1,0 +1,52 @@
+services:
+  nagios:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lostfound-nagios:latest
+    container_name: lostfound_nagios
+    ports:
+      - "8081:80"
+    env_file:
+      - path: ./.env
+        required: true
+    volumes:
+      - ./conf/lostfound.cfg:/etc/nagios4/conf.d/lostfound.cfg:ro
+      - ./scripts/notify-local.sh:/usr/local/bin/notify-local.sh:ro
+      - lostfound_nagios_data:/var/lib/nagios4
+      - lostfound_nagios_logs:/var/log/nagios4
+    networks:
+      - mern_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "nagios4 -v /etc/nagios4/nagios.cfg >/dev/null && curl -fsS -o /dev/null http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  nagios-test-target:
+    image: nginx:latest
+    container_name: lostfound_nagios_test_target
+    command: ["sh", "-c", "nginx && exec tail -f /dev/null"]
+    networks:
+      - mern_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  lostfound_nagios_data:
+    external: true
+    name: nagios_lostfound_nagios_data
+  lostfound_nagios_logs:
+    external: true
+    name: nagios_lostfound_nagios_logs
+
+networks:
+  mern_network:
+    external: true
+    name: lostandfound_mern_network

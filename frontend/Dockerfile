@@ -1,20 +1,26 @@
-# 1. Choose a lightweight Node.js base image
-FROM node:22-alpine
+# Stage 1: Build React/Vite application
+FROM node:22-alpine AS builder
 
-# 2. Set the working directory inside the container
 WORKDIR /app
 
-# 3. Copy package.json and package-lock.json first
 COPY package*.json ./
-
-# 4. Install dependencies
 RUN npm install
 
-# 5. Copy the rest of the frontend source code
 COPY . .
 
-# 6. Expose the Vite default port
-EXPOSE 5173
+ARG VITE_API_URL=/api
+ARG VITE_SOCKET_URL=/
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_SOCKET_URL=$VITE_SOCKET_URL
 
-# 7. Start the Vite development server and expose to network
-CMD ["npm", "run", "dev", "--", "--host"]
+RUN npm run build
+
+# Stage 2: Serve static assets and proxy API/WebSocket traffic with Nginx
+FROM nginx:latest
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

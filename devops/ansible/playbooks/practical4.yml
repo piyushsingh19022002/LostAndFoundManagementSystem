@@ -1,0 +1,37 @@
+---
+- name: Phase I Practical 4 - Jinja2 Templates and Handlers
+  hosts: targets
+  gather_facts: true
+  vars:
+    app_name: lostfound
+    app_env: devops-lab
+    app_port: 5002
+    app_owner: devops-user
+    app_group: devops-lab
+    app_dir: /opt/ansible-practical4
+
+  tasks:
+    - name: Ensure Practical 4 directory exists
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ app_owner }}"
+        group: "{{ app_group }}"
+        mode: "0750"
+      become: true
+
+    - name: Render app.conf from Jinja2 template
+      ansible.builtin.template:
+        src: ../templates/app.conf.j2
+        dest: "{{ app_dir }}/app.conf"
+        owner: "{{ app_owner }}"
+        group: "{{ app_group }}"
+        mode: "0640"
+      notify: Restart demo service
+      become: true
+
+  handlers:
+    - name: Restart demo service
+      ansible.builtin.shell: |
+        printf '[%s] DEMO_HANDLER_EXECUTED: simulated service reload for port=%s env=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "{{ app_port }}" "{{ app_env }}" >> "{{ app_dir }}/handler.log"
+      become: true
