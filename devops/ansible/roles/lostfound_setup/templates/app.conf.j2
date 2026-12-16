@@ -1,6 +1,11 @@
-# Managed by Ansible role: lostfound_setup (Phase I - Practical 5)
+# Managed by Ansible role: lostfound_setup
 app_name = {{ lostfound_app_name }}
 environment = {{ lostfound_app_env }}
-port = {{ lostfound_app_port }}
-owner = {{ lostfound_owner }}
-host = {{ ansible_facts['hostname'] }}
+backend_port = {{ lostfound_backend_port }}
+frontend_port = {{ lostfound_frontend_port }}
+mongo_uri = mongodb://{{ lostfound_mongo_host }}:{{ lostfound_mongo_port }}/{{ lostfound_app_name }}
+cors_origin = {{ lostfound_cors_origin }}
+upload_dir = {{ lostfound_dir }}/uploads
+log_dir = {{ lostfound_dir }}/logs
+service_owner = {{ lostfound_owner }}
+managed_host = {{ ansible_facts['hostname'] }}

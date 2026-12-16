@@ -1,7 +1,11 @@
 ---
-lostfound_app_name: lostfound
-lostfound_app_env: devops-lab
-lostfound_app_port: 5002
-lostfound_owner: devops-user
-lostfound_group: devops-lab
-lostfound_dir: /opt/lostfound-ansible-role
+lostfound_app_name: lostandfound
+lostfound_app_env: production-baseline
+lostfound_backend_port: 5002
+lostfound_frontend_port: 5173
+lostfound_mongo_host: mongo
+lostfound_mongo_port: 27017
+lostfound_cors_origin: http://localhost:5173
+lostfound_owner: lostfound
+lostfound_group: lostfound
+lostfound_dir: /opt/lostfound

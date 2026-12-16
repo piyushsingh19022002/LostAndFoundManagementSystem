@@ -1,5 +1,23 @@
 # Changelog
 
+## DevOps Consolidation & Refactoring
+
+### Added
+- `devops/ansible/playbooks/site.yml`: Unified Ansible site playbook configuring `lostfound-ansible-target` with baseline runtime packages, `lostfound` service user/group, `/opt/lostfound/{config,logs,uploads}`, `runtime.conf` template, and reload handler.
+
+### Changed
+- `devops/ansible/docker-compose.yml`, `devops/ansible/inventory/hosts.ini`: Renamed isolated Ansible target and network to `lostfound-ansible-target` and `lostfound-ansible-network`.
+- `devops/ansible/playbooks/ping.yml`, `devops/ansible/roles/lostfound_setup/*`: Replaced generic lab variables and paths with Lost & Found runtime configuration.
+- `devops/puppet/manifests/site.pp`, `devops/puppet/files/lostfound-lab.conf`, `devops/puppet/modules/lostfound/*`, `devops/puppet/scripts/run-puppet-apply.sh`: Enforced Lost & Found service baseline (`/etc/lostfound/service-policy.conf`, `/opt/lostfound-puppet/config/service-baseline.conf`) via `site.pp` and the `lostfound` module (`--modulepath=/puppet/modules`).
+- `devops/nagios/conf/lostfound.cfg`: Cleaned practical-specific comments while keeping all host, service, and notification definitions intact.
+- `devops/scripts/final-demo.sh`: Updated Ansible and Puppet verification checks for `lostfound-ansible-target`, `playbooks/site.yml`, `manifests/site.pp`, and `lostfound` module.
+- `README.md`, `PROJECT_REPORT.md`, `devops/INTEGRATION_AUDIT.md`, `devops/FINAL_DEMO.md`: Documented tool responsibilities and why Ansible and Puppet use separate isolated targets.
+
+### Removed
+- `devops/ansible/playbooks/practical{2,3,4,5}.yml` and `devops/ansible/templates/app.conf.j2`
+- `devops/puppet/manifests/practical{2,3,4,4_subscribe,5}.pp` and `devops/puppet/scripts/run-practical{2,3,4,5}.sh`
+- `PRACTICALS.md`
+
 ## Terraform Infrastructure Integration & Cleanup
 
 ### Added
@@ -8,8 +26,3 @@
 ### Changed
 - `docker-compose.yml`: Declared `lostfound_mongo_data` and `mern_network` as `external: true` referencing Terraform-managed resources.
 - `devops/nagios/docker-compose.yml`: Declared `lostfound_nagios_data` and `lostfound_nagios_logs` as `external: true` referencing Terraform-managed volumes.
-- `devops/scripts/final-demo.sh`: Replaced standalone Terraform Practical 1–5 checks with integrated Terraform `fmt -check`, `validate`, `state list` (4 shared resources), and `plan -detailed-exitcode` (`0` drift).
-- `PROJECT_REPORT.md`, `PRACTICALS.md`, `CHANGELOG.md`, `README.md`, `devops/INTEGRATION_AUDIT.md`, `devops/FINAL_DEMO.md`: Replaced standalone Terraform Practical 1–5 narrative with integrated Terraform architecture and `PASS=20 FAIL=0` verification evidence.
-
-### Removed
-- `devops/terraform/practical-{1,2,3-drift,4,5}` and `devops/terraform/EVIDENCE.md` (after backing up state files to `~/lostfound-tfstate-migration-backup-20261201-155830/` and destroying only their isolated demonstration resources).

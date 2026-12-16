@@ -1,3 +1,10 @@
+const dns = require('dns');
+const net = require('net');
+dns.setDefaultResultOrder('ipv4first');
+if (typeof net.setDefaultAutoSelectFamily === 'function') {
+  net.setDefaultAutoSelectFamily(false);
+}
+
 const express = require('express');
 const cors = require('cors');
 const http = require('http');

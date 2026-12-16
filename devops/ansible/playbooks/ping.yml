@@ -1,5 +1,5 @@
 ---
-- name: Phase I Practical 1 - Verify Ansible connectivity to isolated target
+- name: Verify Ansible connectivity to isolated target
   hosts: targets
   gather_facts: true
   tasks:

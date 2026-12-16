@@ -1,2 +1,2 @@
-This directory is managed by the reusable 'lostfound' Puppet module (Phase F - Practical 5).
+This directory is managed by the reusable 'lostfound' Puppet module.
 Static file served from puppet:///modules/lostfound/module-info.txt.

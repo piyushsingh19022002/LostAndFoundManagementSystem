@@ -1,5 +1,5 @@
 ---
-- name: Record role reload
+- name: Reload lostfound runtime config
   ansible.builtin.shell: |
-    printf '[%s] ROLE_RELOAD_SIMULATED: app=%s env=%s port=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "{{ lostfound_app_name }}" "{{ lostfound_app_env }}" "{{ lostfound_app_port }}" >> "{{ lostfound_dir }}/reload.log"
+    printf '[%s] RUNTIME_CONFIG_RELOADED: app=%s env=%s port=%s mongo=%s:%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "{{ lostfound_app_name }}" "{{ lostfound_app_env }}" "{{ lostfound_backend_port }}" "{{ lostfound_mongo_host }}" "{{ lostfound_mongo_port }}" >> "{{ lostfound_dir }}/logs/config-reload.log"
   become: true

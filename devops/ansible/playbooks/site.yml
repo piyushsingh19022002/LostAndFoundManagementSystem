@@ -1,0 +1,37 @@
+---
+- name: Configure Lost & Found designated runtime target
+  hosts: targets
+  gather_facts: true
+  pre_tasks:
+    - name: Confirm supported Ubuntu target OS
+      ansible.builtin.debug:
+        msg: "Configuring {{ ansible_facts['hostname'] }} ({{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}, {{ ansible_facts['architecture'] }})"
+      when: ansible_facts['distribution'] == 'Ubuntu'
+
+    - name: Ensure baseline runtime utilities are present
+      ansible.builtin.apt:
+        name:
+          - curl
+          - ca-certificates
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+
+    - name: Ensure Lost & Found service group exists
+      ansible.builtin.group:
+        name: "{{ lostfound_group | default('lostfound') }}"
+        state: present
+      become: true
+
+    - name: Ensure non-root Lost & Found service user exists
+      ansible.builtin.user:
+        name: "{{ lostfound_owner | default('lostfound') }}"
+        group: "{{ lostfound_group | default('lostfound') }}"
+        shell: /usr/sbin/nologin
+        create_home: false
+        state: present
+      become: true
+
+  roles:
+    - lostfound_setup

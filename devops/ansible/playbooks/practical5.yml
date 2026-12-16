@@ -1,6 +1,0 @@
----
-- name: Phase I Practical 5 - Reusable lostfound_setup Role
-  hosts: targets
-  gather_facts: true
-  roles:
-    - lostfound_setup

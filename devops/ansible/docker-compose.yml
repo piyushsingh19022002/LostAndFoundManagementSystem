@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     image: lostfound-ansible-target:latest
-    container_name: ansible-practical1-target
+    container_name: lostfound-ansible-target
     networks:
       - ansible_net
     restart: unless-stopped
@@ -16,5 +16,5 @@ services:
 
 networks:
   ansible_net:
-    name: ansible-practical1-network
+    name: lostfound-ansible-network
     driver: bridge

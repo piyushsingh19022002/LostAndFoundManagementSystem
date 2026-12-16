@@ -1,6 +1,10 @@
-# Generated from ERB template: lostfound/templates/app.conf.erb
+# Enforced by Puppet module: lostfound (lostfound/templates/app.conf.erb)
 app_name = <%= @app_name %>
 environment = <%= @environment %>
+frontend_port = <%= @frontend_port %>
 backend_port = <%= @backend_port %>
+nginx_upstream = backend:<%= @backend_port %>
+mongo_port = <%= @mongo_port %>
+health_endpoint = <%= @health_endpoint %>
 config_dir = <%= @config_dir %>
-managed_by = puppet-module-lostfound
+managed_by = puppet-lostfound-module

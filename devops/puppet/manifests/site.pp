@@ -1,17 +1,19 @@
-# Phase F: Minimal Puppet manifest managing /etc/lostfound-lab/ and lab.conf
+# Main Puppet manifest for the Lost & Found designated configuration-enforcement target
 
-file { '/etc/lostfound-lab':
+include lostfound
+
+file { '/etc/lostfound':
   ensure => directory,
   owner  => 'root',
   group  => 'root',
   mode   => '0755',
 }
 
-file { '/etc/lostfound-lab/lab.conf':
+file { '/etc/lostfound/service-policy.conf':
   ensure  => file,
   owner   => 'root',
   group   => 'root',
   mode    => '0644',
   source  => '/puppet/files/lostfound-lab.conf',
-  require => File['/etc/lostfound-lab'],
+  require => File['/etc/lostfound'],
 }

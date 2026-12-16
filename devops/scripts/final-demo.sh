@@ -164,15 +164,21 @@ else
 fi
 
 echo ""
-echo "=== D. Ansible (Inventory & Ping Playbook Only) ==="
+echo "=== D. Ansible (Inventory, Syntax & Connectivity) ==="
 if (cd devops/ansible && ansible-inventory --list >/dev/null 2>&1); then
   pass "Ansible inventory parsed successfully"
 else
   fail "Ansible inventory parsing failed"
 fi
 
+if (cd devops/ansible && ansible-playbook --syntax-check playbooks/site.yml >/dev/null 2>&1); then
+  pass "Ansible site.yml playbook syntax check passed"
+else
+  fail "Ansible site.yml playbook syntax check failed"
+fi
+
 if (cd devops/ansible && ansible-playbook playbooks/ping.yml); then
-  pass "Ansible ping playbook succeeded against ansible-practical1-target"
+  pass "Ansible ping playbook succeeded against lostfound-ansible-target"
 else
   fail "Ansible ping playbook failed"
 fi
@@ -188,11 +194,6 @@ fi
 
 if docker compose -f devops/puppet/docker-compose.yml run --rm puppet-lab bash -c "
   puppet parser validate /puppet/manifests/site.pp &&
-  puppet parser validate /puppet/manifests/practical2.pp &&
-  puppet parser validate /puppet/manifests/practical3.pp &&
-  puppet parser validate /puppet/manifests/practical4.pp &&
-  puppet parser validate /puppet/manifests/practical4_subscribe.pp &&
-  puppet parser validate /puppet/manifests/practical5.pp &&
   puppet parser validate /puppet/modules/lostfound/manifests/init.pp &&
   puppet parser validate /puppet/modules/lostfound/manifests/config.pp
 " >/dev/null 2>&1; then

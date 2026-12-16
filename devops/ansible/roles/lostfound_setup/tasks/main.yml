@@ -1,19 +1,24 @@
 ---
-- name: Ensure Lost & Found role directory exists
+- name: Ensure Lost & Found runtime directory hierarchy exists
   ansible.builtin.file:
-    path: "{{ lostfound_dir }}"
+    path: "{{ item }}"
     state: directory
     owner: "{{ lostfound_owner }}"
     group: "{{ lostfound_group }}"
     mode: "0750"
+  loop:
+    - "{{ lostfound_dir }}"
+    - "{{ lostfound_dir }}/config"
+    - "{{ lostfound_dir }}/logs"
+    - "{{ lostfound_dir }}/uploads"
   become: true
 
-- name: Render Lost & Found configuration from role template
+- name: Render Lost & Found runtime configuration from template
   ansible.builtin.template:
     src: app.conf.j2
-    dest: "{{ lostfound_dir }}/app.conf"
+    dest: "{{ lostfound_dir }}/config/runtime.conf"
     owner: "{{ lostfound_owner }}"
     group: "{{ lostfound_group }}"
     mode: "0640"
-  notify: Record role reload
+  notify: Reload lostfound runtime config
   become: true
